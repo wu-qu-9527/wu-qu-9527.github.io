@@ -5,50 +5,133 @@ import { collectTopics, topicPath } from '../lib/topics';
 const posts = await getCollection('posts');
 const topics = collectTopics(posts);
 ---
-<BaseLayout title="关于" description="关于无趣，以及博客的专题与联系方式。">
-  <section class="about-page" aria-label="关于">
-    <header class="about-heading">
-      <p class="kicker">关于</p>
-    </header>
-    <div class="about-grid">
-      <section class="identity" aria-labelledby="author-name">
-        <img src="/img/avator.jpg" alt="无趣的头像" width="80" height="80" />
-        <h2 id="author-name">无趣</h2>
+<BaseLayout title="关于" description="关于无趣，以及这个持续生长的数字花园。">
+  <section class="about-page" aria-label="关于无趣">
+    <header class="about-hero">
+      <div class="about-intro">
+        <p class="section-kicker">ABOUT / THE PERSON BEHIND THE NOTES</p>
+        <h1>你好，我是<br /><span>无趣</span>。</h1>
         <p>记录技术学习与实践。</p>
-        <a class="github-link" href="https://github.com/wu-qu-9527" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-        <dl class="statistics"><div><dt>文章</dt><dd>{String(posts.length).padStart(2,'0')}</dd></div><div><dt>专题</dt><dd>{String(topics.length).padStart(2,'0')}</dd></div></dl>
+        <a class="button button-primary" href="https://github.com/wu-qu-9527" target="_blank" rel="noopener noreferrer">在 GitHub 找到我 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="identity-visual">
+        <div class="identity-card">
+          <div class="identity-top"><span>WUQU / 无趣</span><span>EST. 2025</span></div>
+          <div class="portrait-wrap"><img src="/img/avator.jpg" alt="无趣的头像" width="200" height="200" /><span aria-hidden="true">✳</span></div>
+          <div class="identity-bottom"><strong>无趣的博客</strong><span><i></i> ONLINE</span></div>
+        </div>
+        <span class="identity-caption">WUQU / PERSONAL SITE</span>
+      </div>
+    </header>
+
+    <div class="about-stats" aria-label="博客统计">
+      <div><span>01</span><strong>{String(posts.length).padStart(2, '0')}</strong><p>文章<small>NOTES</small></p></div>
+      <div><span>02</span><strong>{String(topics.length).padStart(2, '0')}</strong><p>专题<small>TOPICS</small></p></div>
+      <div><span>03</span><strong class="year">2025</strong><p>开始记录<small>SINCE 2025</small></p></div>
+    </div>
+
+    <div class="about-content">
+      <section class="garden-story" aria-labelledby="story-title">
+        <p class="section-kicker">ABOUT THIS BLOG</p>
+        <h2 id="story-title">关于这个博客。</h2>
+        <p>内容涵盖分布式系统、C++、网络协议与数字逻辑，按文章和专题整理。</p>
+        <a class="text-link" href="/articles/">去文章里看看 <span aria-hidden="true">↗</span></a>
       </section>
       <div class="about-details">
-        <section class="detail-section" aria-labelledby="contact-title">
-          <h2 id="contact-title">联系方式</h2>
-          <a class="contact-row" href="https://github.com/wu-qu-9527" target="_blank" rel="noopener noreferrer"><span>GitHub</span><strong>wu-qu-9527</strong><span aria-hidden="true">↗</span></a>
+        <section class="detail-section" aria-labelledby="topics-title">
+          <div class="detail-heading"><h2 id="topics-title">正在探索</h2><span>{String(topics.length).padStart(2, '0')} TOPICS</span></div>
+          <div class="topic-links">{topics.map((topic, index) => <a href={topicPath(topic.slug)}><span class="topic-list-index">0{index + 1}</span><strong>{topic.title}</strong><span class="topic-count">{topic.posts.length} 篇</span><i aria-hidden="true">↗</i></a>)}</div>
         </section>
-        {topics.length > 0 && <section class="detail-section" aria-labelledby="topics-title">
-          <h2 id="topics-title">专题</h2>
-          <div class="topic-links">{topics.map(topic => <a href={topicPath(topic.slug)}><span>{topic.title}</span><span class="topic-count">{topic.posts.length} 篇 <i aria-hidden="true">↗</i></span></a>)}</div>
-        </section>}
+        <a class="contact-card" href="https://github.com/wu-qu-9527" target="_blank" rel="noopener noreferrer">
+          <div><span>LET'S CONNECT</span><i aria-hidden="true">↗</i></div>
+          <strong>GitHub</strong>
+          <p>@wu-qu-9527</p>
+          <span class="contact-caption">代码、实验，以及更多正在进行时。</span>
+        </a>
       </div>
     </div>
   </section>
 </BaseLayout>
 <style>
-  .about-page { padding:36px 0 70px; }
-  .kicker { margin:0; color:var(--muted); font:10px var(--mono); letter-spacing:.1em; }
-  .about-grid { display:grid; grid-template-columns:260px minmax(0,1fr); gap:64px; padding-top:32px; }
-  .identity img { border-radius:50%; object-fit:cover; border:1px solid var(--line); }
-  .identity h2 { margin:18px 0 8px; font-size:24px; }
-  .identity p { margin:0; color:var(--muted); font-size:13px; line-height:1.9; }
-  .github-link { display:inline-flex; gap:30px; padding:10px 0; margin-top:16px; color:var(--green); font:12px var(--mono); }
-  .statistics { display:flex; gap:44px; margin:24px 0 0; border-top:1px solid var(--line); padding-top:20px; }
-  dt { color:var(--muted); font-size:11px; } dd { margin:8px 0 0; font:24px var(--mono); }
-  .detail-section + .detail-section { margin-top:32px; }
-  .detail-section h2 { margin:0 0 12px; font-size:15px; font-weight:500; }
-  .contact-row { display:grid; grid-template-columns:90px minmax(0,1fr) 20px; gap:16px; align-items:center; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); font-size:13px; }
-  .contact-row > span:first-child { color:var(--muted); font:11px var(--mono); }
-  .contact-row strong { font-weight:400; overflow-wrap:anywhere; }
-  .topic-links { border-top:1px solid var(--line); }
-  .topic-links a { display:flex; justify-content:space-between; gap:16px; padding:17px 0; border-bottom:1px solid var(--line); font-size:13px; }
-  .topic-count { flex-shrink:0; color:var(--muted); font-size:11px; }
-  .topic-count i { margin-left:16px; font-style:normal; }
-  @media(max-width:700px) { .about-page { padding-top:28px; } .about-grid { grid-template-columns:1fr; gap:32px; } .identity { display:grid; grid-template-columns:64px minmax(0,1fr); column-gap:20px; align-items:center; } .identity img { width:64px; height:64px; grid-row:1/3; } .identity h2 { margin:0; } .identity .github-link,.identity .statistics { grid-column:1/-1; } .contact-row { grid-template-columns:64px minmax(0,1fr) 16px; gap:12px; } }
+  .about-page { padding: 65px 0 100px; }
+  .about-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(330px, .85fr); gap: 90px; align-items: center; }
+  .about-intro h1 { margin: 20px 0 22px; font-size: clamp(42px, 5vw, 64px); font-weight: 700; line-height: 1.25; letter-spacing: -.05em; }
+  .about-intro h1 span { position: relative; color: var(--accent); }
+  .about-intro h1 span:after { position: absolute; right: -.18em; bottom: .12em; width: .13em; height: .13em; border-radius: 50%; background: var(--lime); content: ''; }
+  .about-intro > p:not(.section-kicker) { max-width: 510px; margin: 0 0 30px; color: var(--muted); font-size: 14px; line-height: 2; }
+  .identity-visual { position: relative; width: min(100%, 390px); justify-self: end; }
+  .identity-visual:before { position: absolute; z-index: -1; right: -17px; bottom: 26px; width: 100%; height: calc(100% - 26px); border: 1px solid var(--line-strong); border-radius: 23px; content: ''; transform: rotate(4deg); }
+  .identity-card { overflow: hidden; border: 1px solid #b9cf92; border-radius: 22px; color: #24291c; background: var(--lime); transform: rotate(-1.5deg); transition: transform .35s ease; }
+  .identity-card:hover { transform: rotate(0) translateY(-4px); }
+  .identity-top { display: flex; align-items: center; justify-content: space-between; padding: 19px 22px; border-bottom: 1px solid #899d6645; font: 8px var(--mono); letter-spacing: .1em; }
+  .portrait-wrap { position: relative; display: grid; min-height: 310px; place-items: center; overflow: hidden; background-image: radial-gradient(#65724d38 1px, transparent 1px); background-size: 13px 13px; }
+  .portrait-wrap:before, .portrait-wrap:after { position: absolute; width: 230px; height: 230px; border: 1px solid #82965c6b; border-radius: 50%; content: ''; }
+  .portrait-wrap:after { width: 270px; height: 270px; border-style: dashed; opacity: .6; }
+  .portrait-wrap img { position: relative; z-index: 1; width: 184px; height: 184px; border: 7px solid #f8f7f0; border-radius: 50%; object-fit: cover; box-shadow: 0 16px 40px #3440202b; }
+  .portrait-wrap > span { position: absolute; z-index: 2; right: 42px; bottom: 35px; display: grid; width: 53px; height: 53px; place-items: center; border-radius: 50%; color: #fff; background: var(--accent); font-size: 25px; transform: rotate(12deg); }
+  .identity-bottom { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 20px 22px; border-top: 1px solid #899d6645; }
+  .identity-bottom strong { font-size: 11px; }
+  .identity-bottom > span { display: flex; align-items: center; gap: 6px; font: 6px var(--mono); letter-spacing: .06em; }
+  .identity-bottom i { width: 5px; height: 5px; border-radius: 50%; background: #3e552b; }
+  .identity-caption { display: block; margin-top: 18px; color: var(--muted); font: 7px var(--mono); letter-spacing: .1em; text-align: center; }
+
+  .about-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 80px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+  .about-stats > div { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 20px; padding: 28px 30px; }
+  .about-stats > div + div { border-left: 1px solid var(--line); }
+  .about-stats > div > span { position: absolute; top: 12px; right: 14px; color: var(--line-strong); font: 7px var(--mono); }
+  .about-stats strong { grid-row: 1 / 3; align-self: center; color: var(--accent); font: 500 54px/1 var(--display); letter-spacing: -.08em; }
+  .about-stats strong.year { font-size: clamp(30px, 3vw, 43px); }
+  .about-stats p { display: grid; gap: 6px; align-self: center; margin: 0; font-size: 11px; }
+  .about-stats small { color: var(--muted); font: 6px var(--mono); letter-spacing: .08em; }
+
+  .about-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, .9fr); gap: 100px; padding-top: 95px; }
+  .garden-story h2 { margin: 20px 0 25px; font-size: clamp(28px, 3vw, 36px); line-height: 1.45; letter-spacing: -.04em; }
+  .garden-story > p:not(.section-kicker) { max-width: 540px; margin: 0 0 17px; color: var(--muted); font-size: 13px; line-height: 2.1; }
+  .garden-story .text-link { margin-top: 17px; }
+  .detail-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+  .detail-heading h2 { margin: 0; font-size: 17px; }
+  .detail-heading > span { color: var(--muted); font: 7px var(--mono); }
+  .topic-links { border-top: 1px solid var(--line-strong); }
+  .topic-links a { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 18px; gap: 12px; align-items: center; padding: 18px 3px; border-bottom: 1px solid var(--line); transition: padding .2s, background .2s; }
+  .topic-links a:hover { padding-right: 10px; padding-left: 10px; background: var(--paper-raised); }
+  .topic-list-index { color: var(--accent); font: 8px var(--mono); }
+  .topic-links strong { font-size: 12px; font-weight: 500; }
+  .topic-count { color: var(--muted); font-size: 9px; }
+  .topic-links i { color: var(--accent); font-size: 16px; font-style: normal; }
+  .contact-card { display: block; margin-top: 38px; padding: 25px 27px; border-radius: 17px; color: #f3f1e8; background: #1b1e19; transition: transform .25s; }
+  .contact-card:hover { transform: translateY(-4px); }
+  .contact-card > div { display: flex; align-items: center; justify-content: space-between; color: #a7af9e; font: 7px var(--mono); letter-spacing: .1em; }
+  .contact-card > div i { color: var(--lime); font-size: 21px; font-style: normal; transition: transform .2s; }
+  .contact-card:hover > div i { transform: rotate(45deg); }
+  .contact-card > strong { display: block; margin-top: 20px; font: 500 31px var(--display); letter-spacing: -.04em; }
+  .contact-card > p { margin: 3px 0 21px; color: var(--lime); font: 10px var(--mono); }
+  .contact-caption { color: #a7af9e; font-size: 9px; }
+  @media (max-width: 950px) {
+    .about-hero { gap: 45px; }
+    .about-stats > div { padding: 25px 18px; column-gap: 13px; }
+    .about-stats strong { font-size: 45px; }
+    .about-content { gap: 55px; }
+  }
+  @media (max-width: 760px) {
+    .about-page { padding: 48px 0 70px; }
+    .about-hero { grid-template-columns: 1fr; gap: 55px; }
+    .about-intro h1 { font-size: clamp(42px, 10vw, 60px); }
+    .identity-visual { width: min(90%, 390px); justify-self: center; }
+    .about-stats { margin-top: 65px; }
+    .about-stats > div { display: flex; align-items: flex-start; flex-direction: column; gap: 12px; padding: 24px 15px; }
+    .about-stats strong { font-size: 46px; }
+    .about-stats p { font-size: 10px; }
+    .about-content { grid-template-columns: 1fr; gap: 60px; padding-top: 70px; }
+  }
+  @media (max-width: 480px) {
+    .about-intro > p:not(.section-kicker) { font-size: 12px; }
+    .identity-visual { width: calc(100% - 12px); }
+    .portrait-wrap { min-height: 280px; }
+    .about-stats { grid-template-columns: 1fr; }
+    .about-stats > div { display: grid; grid-template-columns: 65px 1fr; padding: 20px 10px; }
+    .about-stats > div + div { border-top: 1px solid var(--line); border-left: 0; }
+    .about-stats strong { grid-row: auto; font-size: 43px; }
+    .about-stats p { align-self: center; }
+    .about-stats small { font-size: 6px; }
+  }
 </style>

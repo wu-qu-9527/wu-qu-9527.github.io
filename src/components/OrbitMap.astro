@@ -1,0 +1,106 @@
+---
+interface Props {
+  posts: number;
+  topics: number;
+}
+const { posts, topics } = Astro.props;
+---
+<div class="orbit-card" data-orbit-card>
+  <div class="orbit-card-head">
+    <span>EXPLORATION MAP</span>
+    <span class="orbit-live"><i></i> ALWAYS LEARNING</span>
+  </div>
+  <div class="orbit-stage" aria-hidden="true">
+    <div class="stage-coordinates coord-top">Y / 24.08</div>
+    <div class="stage-coordinates coord-bottom">X / 116.42</div>
+    <svg class="orbit-connections" viewBox="0 0 500 410" fill="none">
+      <ellipse cx="250" cy="205" rx="177" ry="120" />
+      <ellipse cx="250" cy="205" rx="116" ry="174" transform="rotate(48 250 205)" />
+      <path d="M91 127 213 188M324 108 272 172M369 303 286 235M116 314 215 236" />
+      <path class="connection-active" d="M91 127 213 188M324 108 272 172" />
+      <circle cx="250" cy="205" r="4" />
+      <circle cx="91" cy="127" r="3" />
+      <circle cx="324" cy="108" r="3" />
+      <circle cx="369" cy="303" r="3" />
+      <circle cx="116" cy="314" r="3" />
+    </svg>
+    <div class="orbit-core">
+      <span>WQ</span>
+      <small>THINK · BUILD</small>
+    </div>
+    <div class="orbit-node node-raft"><i></i><div><strong>Raft</strong><span>CONSENSUS</span></div></div>
+    <div class="orbit-node node-cpp"><i></i><div><strong>C++</strong><span>CONCURRENCY</span></div></div>
+    <div class="orbit-node node-network"><i></i><div><strong>Network</strong><span>HOW IT CONNECTS</span></div></div>
+    <div class="orbit-node node-logic"><i></i><div><strong>Logic</strong><span>FUNDAMENTALS</span></div></div>
+    <span class="orbit-spark spark-one">+</span>
+    <span class="orbit-spark spark-two">+</span>
+  </div>
+  <div class="orbit-card-foot">
+    <div><strong>{String(posts).padStart(2, '0')}</strong><span>NOTES</span></div>
+    <div><strong>{String(topics).padStart(2, '0')}</strong><span>TOPICS</span></div>
+    <p>知识地图<span>↗</span></p>
+  </div>
+</div>
+<style>
+  .orbit-card { --mx: 0deg; --my: 0deg; position: relative; min-width: 0; overflow: hidden; border: 1px solid #30332d; border-radius: 24px; color: #f4f1e8; background: #191c18; box-shadow: 0 26px 70px #24281c24; transform: perspective(1100px) rotateX(var(--mx)) rotateY(var(--my)); transition: transform .25s ease-out; }
+  .orbit-card:before { position: absolute; inset: 0; opacity: .16; background-image: linear-gradient(#b7c0a522 1px, transparent 1px), linear-gradient(90deg, #b7c0a522 1px, transparent 1px); background-size: 28px 28px; content: ''; pointer-events: none; }
+  .orbit-card:after { position: absolute; top: -160px; right: -100px; width: 390px; height: 390px; border-radius: 50%; background: radial-gradient(circle, #d9f99d18, transparent 68%); content: ''; pointer-events: none; }
+  .orbit-card-head, .orbit-card-foot { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; }
+  .orbit-card-head { height: 62px; padding: 0 25px; border-bottom: 1px solid #ffffff14; color: #b6bcae; font: 9px var(--mono); letter-spacing: .13em; }
+  .orbit-live { display: inline-flex; align-items: center; gap: 7px; color: #d9f99d; font-size: 8px; }
+  .orbit-live i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 5px #d9f99d10; animation: live-pulse 2.2s ease-in-out infinite; }
+  .orbit-stage { position: relative; height: 405px; }
+  .orbit-connections { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .orbit-connections ellipse, .orbit-connections path { stroke: #c8d0bb29; stroke-width: 1; stroke-dasharray: 3 5; }
+  .orbit-connections ellipse:first-child { stroke-dasharray: none; }
+  .orbit-connections .connection-active { stroke: #d9f99d66; stroke-dasharray: none; }
+  .orbit-connections circle { fill: #d9f99d; stroke: none; }
+  .orbit-core { position: absolute; top: 50%; left: 50%; display: flex; width: 124px; height: 124px; align-items: center; justify-content: center; flex-direction: column; border: 1px solid #e7ffc180; border-radius: 50%; color: #20251a; background: #d9f99d; box-shadow: 0 0 0 12px #d9f99d0a, 0 0 60px #d9f99d24; transform: translate(-50%, -50%); }
+  .orbit-core:before, .orbit-core:after { position: absolute; border: 1px solid #d9f99d24; border-radius: inherit; content: ''; }
+  .orbit-core:before { inset: -24px; }
+  .orbit-core:after { inset: -48px; }
+  .orbit-core span { font: 600 38px/1 var(--display); letter-spacing: -.08em; }
+  .orbit-core small { margin-top: 9px; font: 7px var(--mono); letter-spacing: .12em; }
+  .orbit-node { position: absolute; z-index: 2; display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 1px solid #ffffff1c; border-radius: 9px; background: #23271fd9; box-shadow: 0 8px 24px #00000024; backdrop-filter: blur(8px); }
+  .orbit-node i { width: 7px; height: 7px; flex: 0 0 auto; border: 1px solid #d9f99d; border-radius: 50%; }
+  .orbit-node div { display: grid; gap: 4px; }
+  .orbit-node strong { font: 500 13px var(--display); }
+  .orbit-node span { color: #9ca492; font: 6px var(--mono); letter-spacing: .08em; }
+  .node-raft { top: 23%; left: 8%; }
+  .node-cpp { top: 16%; right: 9%; }
+  .node-network { right: 4%; bottom: 17%; }
+  .node-logic { bottom: 14%; left: 8%; }
+  .stage-coordinates { position: absolute; z-index: 1; color: #71796b; font: 6px var(--mono); letter-spacing: .1em; }
+  .coord-top { top: 18px; left: 22px; }
+  .coord-bottom { right: 22px; bottom: 17px; }
+  .orbit-spark { position: absolute; color: #d9f99d; font: 14px var(--mono); opacity: .55; }
+  .spark-one { top: 48%; left: 12%; }
+  .spark-two { top: 37%; right: 12%; }
+  .orbit-card-foot { min-height: 76px; gap: 26px; padding: 14px 25px; border-top: 1px solid #ffffff14; }
+  .orbit-card-foot > div { display: flex; align-items: baseline; gap: 7px; }
+  .orbit-card-foot strong { font: 500 23px var(--display); }
+  .orbit-card-foot div span { color: #8f9787; font: 7px var(--mono); letter-spacing: .08em; }
+  .orbit-card-foot p { display: flex; align-items: center; gap: 14px; margin: 0 0 0 auto; color: #b7beb0; font-size: 10px; }
+  .orbit-card-foot p span { color: #d9f99d; font-size: 18px; }
+  @keyframes live-pulse { 50% { opacity: .45; box-shadow: 0 0 0 8px #d9f99d08; } }
+  @media (max-width: 1050px) { .orbit-stage { height: 365px; } .orbit-card-foot { gap: 16px; } .orbit-card-foot p { display: none; } }
+  @media (max-width: 760px) { .orbit-card { border-radius: 19px; transform: none; } .orbit-stage { height: 360px; } .orbit-card-foot p { display: flex; } }
+  @media (max-width: 430px) { .orbit-card-head { padding: 0 18px; } .orbit-stage { height: 320px; } .orbit-core { width: 100px; height: 100px; } .orbit-core span { font-size: 31px; } .orbit-node { padding: 8px 9px; } .orbit-node strong { font-size: 11px; } .orbit-node span { font-size: 5px; } .node-raft { left: 4%; } .node-cpp { right: 4%; } .node-network { right: 2%; } .node-logic { left: 4%; } .orbit-card-foot { padding: 13px 18px; } .orbit-card-foot p { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .orbit-card { transform: none !important; transition: none; } .orbit-live i { animation: none; } }
+</style>
+<script>
+  const orbitCard = document.querySelector<HTMLElement>('[data-orbit-card]');
+  if (orbitCard && matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    orbitCard.addEventListener('pointermove', (event) => {
+      const bounds = orbitCard.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - .5;
+      const y = (event.clientY - bounds.top) / bounds.height - .5;
+      orbitCard.style.setProperty('--mx', `${-y * 3}deg`);
+      orbitCard.style.setProperty('--my', `${x * 3}deg`);
+    });
+    orbitCard.addEventListener('pointerleave', () => {
+      orbitCard.style.setProperty('--mx', '0deg');
+      orbitCard.style.setProperty('--my', '0deg');
+    });
+  }
+</script>

@@ -10,26 +10,34 @@ export async function getStaticPaths() {
 }
 
 const { topic } = Astro.props;
+const symbol = topic.title === 'Raft' ? 'R' : topic.title.startsWith('C++') ? 'C+' : topic.title.slice(0, 1);
 ---
 <BaseLayout title={topic.title} description={topic.description}>
   <section class="topic-page">
-    <a class="back-link" href="/topics/">← 所有专题</a>
+    <a class="back-link" href="/topics/"><span aria-hidden="true">←</span> 返回专题索引</a>
     <header class="topic-hero">
-      <p class="eyebrow"><span></span> 专题 <i>·</i> {String(topic.posts.length).padStart(2, '0')} 篇文章</p>
-      <h1>{topic.title}</h1>
-      <p class="topic-description">{topic.description ?? '围绕这个主题持续记录与整理。'}</p>
-
+      <div class="topic-hero-copy">
+        <p class="eyebrow"><span></span> LEARNING PATH / {String(topic.posts.length).padStart(2, '0')} NOTES</p>
+        <h1>{topic.title}<i>。</i></h1>
+        <p class="topic-description">{topic.description ?? '围绕这个主题持续记录与整理。'}</p>
+        <a href="#series-content" class="topic-start">从第一篇开始 <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="topic-emblem" aria-hidden="true"><span>{symbol}</span><i></i><i></i><small>FIELD<br />OF STUDY</small></div>
     </header>
-    <section class="series-content" aria-labelledby="series-title">
-      <div class="series-heading"><div><p class="section-kicker">本专题的学习路径</p><h2 id="series-title">文章目录</h2></div><span class="series-count">{topic.posts.length} 篇</span></div>
+
+    <section class="series-content" id="series-content" aria-labelledby="series-title">
+      <div class="series-heading">
+        <div><p class="section-kicker">THE LEARNING PATH</p><h2 id="series-title">本专题的文章<span>。</span></h2></div>
+        <span class="series-count">共 {String(topic.posts.length).padStart(2, '0')} 篇</span>
+      </div>
       <div class="series-list">
         {topic.posts.map((post, index) => {
           const date = postDate(post.id, post.data.date);
           return (
             <a class="series-row" href={legacyPostPath(post.id, post.data.date, post.data.slug)}>
               <span class="series-index">{String(index + 1).padStart(2, '0')}</span>
-              <span class="series-copy"><strong>{post.data.title}</strong><span>{post.data.description ?? '点击继续阅读这篇文章。'}</span></span>
-              <time datetime={date.toISOString()}>{date.getFullYear()}.{String(date.getMonth() + 1).padStart(2, '0')}</time>
+              <span class="series-copy"><span class="series-label">{index === 0 ? 'LATEST NOTE' : 'KEEP EXPLORING'}</span><strong>{post.data.title}</strong><span>{post.data.description ?? '点击继续阅读这篇文章。'}</span></span>
+              <time datetime={date.toISOString()}>{date.getFullYear()}.{String(date.getMonth() + 1).padStart(2, '0')}.{String(date.getDate()).padStart(2, '0')}</time>
               <span class="series-arrow" aria-hidden="true">↗</span>
             </a>
           );
@@ -40,37 +48,57 @@ const { topic } = Astro.props;
 </BaseLayout>
 
 <style>
-  .topic-page { max-width: 930px; margin: 0 auto; padding: 32px 0 76px; }
-  .back-link { color: var(--muted); font-size: 11px; }
-  .topic-hero { position: relative; overflow: hidden; margin-top: 18px; padding: 46px 48px 43px; border-radius: 6px; color: #f5f0e6; background: #211c19; }
-  .topic-hero:after { position: absolute; right: 45px; bottom: -115px; width: 270px; height: 270px; border: 1px solid #ffffff16; border-radius: 50%; box-shadow: 0 0 0 28px #ffffff08, 0 0 0 56px #ffffff05; content: ''; }
-  .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 24px; color: #c7b9a8; font: 9px var(--mono); letter-spacing: .08em; }
-  .eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: #df7561; }
-  .eyebrow i { color: #998b7c; font-style: normal; }
-  h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(35px, 5vw, 48px); letter-spacing: -.06em; }
-  .topic-description { position: relative; z-index: 1; max-width: 560px; margin: 15px 0 0; color: #c4b7a7; font-size: 12px; line-height: 1.9; }
-  .topic-stamp { position: absolute; top: 45px; right: 49px; color: #a99b8a; font: 8px/1.8 var(--mono); letter-spacing: .1em; text-align: right; }
-  .series-content { padding-top: 50px; }
-  .series-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 18px; }
-  .section-kicker { margin: 0 0 7px; color: #a99b8a; font: 8px var(--mono); letter-spacing: .12em; }
-  h2 { margin: 0; font-size: 21px; letter-spacing: -.05em; }
-  .series-count { padding-bottom: 3px; color: var(--muted); font: 9px var(--mono); }
-  .series-list { border-top: 1px solid var(--line); }
-  .series-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) 82px 20px; gap: 15px; align-items: center; min-height: 100px; padding: 17px 9px; border-bottom: 1px solid var(--line); transition: background .2s, padding .2s; }
-  .series-row:hover { padding-right: 16px; padding-left: 16px; background: #241f1b; }
-  .series-index { align-self: start; padding-top: 4px; color: #a99b8a; font: 10px var(--mono); }
-  .series-copy { display: grid; gap: 7px; }
-  .series-copy strong { font-size: 13px; }
-  .series-copy > span { color: var(--muted); font-size: 10px; line-height: 1.8; }
-  time { color: #a99b8a; font: 8px var(--mono); }
-  .series-arrow { justify-self: end; color: #b6a591; }
-  @media (max-width: 650px) {
-    .topic-page { padding: 22px 0 55px; }
-    .topic-hero { padding: 35px 24px; }
-    .topic-stamp { top: 37px; right: 24px; }
-    .topic-hero:after { right: -70px; }
-    .series-content { padding-top: 39px; }
-    .series-row { grid-template-columns: 28px minmax(0, 1fr) 16px; gap: 10px; }
+  .topic-page { max-width: 1050px; margin: 0 auto; padding: 43px 0 100px; }
+  .back-link { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-size: 10px; }
+  .back-link span { color: var(--accent); font-size: 16px; transition: transform .2s; }
+  .back-link:hover span { transform: translateX(-4px); }
+  .topic-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(240px, .7fr); min-height: 370px; overflow: hidden; margin-top: 28px; border-radius: 23px; color: #f3f1e8; background: #1b1e19; }
+  .topic-hero:before { position: absolute; inset: 0; opacity: .17; background-image: linear-gradient(#c8d0bb1a 1px, transparent 1px), linear-gradient(90deg, #c8d0bb1a 1px, transparent 1px); background-size: 34px 34px; content: ''; }
+  .topic-hero-copy { position: relative; z-index: 2; display: flex; align-items: flex-start; flex-direction: column; justify-content: center; padding: 48px 50px; }
+  .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 24px; color: #a8b09f; font: 8px var(--mono); letter-spacing: .11em; }
+  .eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 5px #d9f99d10; }
+  h1 { margin: 0; font-size: clamp(36px, 4.5vw, 54px); font-weight: 650; line-height: 1.35; letter-spacing: -.045em; }
+  h1 i { color: var(--lime); font-style: normal; }
+  .topic-description { max-width: 560px; margin: 20px 0 0; color: #b4bcac; font-size: 12px; line-height: 2; }
+  .topic-start { display: inline-flex; align-items: center; gap: 25px; margin-top: 30px; padding-bottom: 6px; border-bottom: 1px solid #d9f99d5c; color: var(--lime); font-size: 10px; }
+  .topic-start span { font-size: 16px; }
+  .topic-emblem { position: relative; display: grid; place-items: center; }
+  .topic-emblem > span { position: relative; z-index: 2; display: grid; width: 128px; height: 128px; place-items: center; border-radius: 50%; color: #24291c; background: var(--lime); font: 600 53px var(--display); letter-spacing: -.08em; box-shadow: 0 0 60px #d9f99d20; }
+  .topic-emblem > i { position: absolute; width: 210px; height: 210px; border: 1px solid #d9f99d36; border-radius: 50%; }
+  .topic-emblem > i:nth-of-type(2) { width: 285px; height: 170px; border-style: dashed; transform: rotate(-35deg); }
+  .topic-emblem small { position: absolute; right: 26px; bottom: 24px; color: #7f8976; font: 7px/1.6 var(--mono); letter-spacing: .12em; text-align: right; }
+  .series-content { padding-top: 75px; scroll-margin-top: 25px; }
+  .series-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 25px; margin-bottom: 27px; }
+  .series-heading h2 { margin: 14px 0 0; font-size: clamp(27px, 3vw, 36px); letter-spacing: -.04em; }
+  .series-heading h2 span { color: var(--accent); }
+  .series-count { padding-bottom: 5px; color: var(--muted); font: 9px var(--mono); }
+  .series-list { border-top: 1px solid var(--line-strong); }
+  .series-row { display: grid; grid-template-columns: 55px minmax(0, 1fr) 92px 42px; gap: 24px; align-items: center; min-height: 145px; padding: 25px 5px; border-bottom: 1px solid var(--line); transition: padding .25s, background .25s; }
+  .series-row:hover { padding-right: 17px; padding-left: 17px; background: var(--paper-raised); }
+  .series-index { align-self: start; padding-top: 5px; color: var(--line-strong); font: 500 32px/1 var(--display); letter-spacing: -.07em; }
+  .series-row:hover .series-index { color: var(--accent); }
+  .series-copy { display: grid; gap: 8px; }
+  .series-label { color: var(--accent); font: 6px var(--mono); letter-spacing: .12em; }
+  .series-copy strong { font-size: 19px; font-weight: 600; line-height: 1.45; letter-spacing: -.025em; }
+  .series-copy > span:last-child { display: -webkit-box; max-width: 650px; overflow: hidden; color: var(--muted); font-size: 11px; line-height: 1.8; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  time { color: var(--muted); font: 8px var(--mono); }
+  .series-arrow { display: grid; width: 38px; height: 38px; place-items: center; justify-self: end; border: 1px solid var(--line); border-radius: 50%; color: var(--accent); font-size: 20px; transition: transform .2s, background .2s; }
+  .series-row:hover .series-arrow { color: #20231e; background: var(--lime); transform: rotate(45deg); }
+  @media (max-width: 700px) {
+    .topic-page { padding: 30px 0 70px; }
+    .topic-hero { grid-template-columns: 1fr; min-height: 0; margin-top: 22px; border-radius: 19px; }
+    .topic-hero-copy { padding: 38px 27px 45px; }
+    h1 { font-size: 38px; }
+    .topic-emblem { position: absolute; right: -25px; bottom: -30px; opacity: .22; }
+    .topic-emblem > span { width: 105px; height: 105px; }
+    .topic-emblem small { display: none; }
+    .topic-description { font-size: 11px; }
+    .series-content { padding-top: 55px; }
+    .series-row { grid-template-columns: 35px minmax(0, 1fr) 29px; gap: 12px; min-height: 135px; padding: 23px 0; }
+    .series-row:hover { padding-right: 5px; padding-left: 5px; }
     .series-row time { display: none; }
+    .series-index { font-size: 25px; }
+    .series-copy strong { font-size: 17px; }
+    .series-arrow { width: 29px; height: 29px; font-size: 16px; }
   }
 </style>

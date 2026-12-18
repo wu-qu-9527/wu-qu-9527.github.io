@@ -13,80 +13,190 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const date = postDate(post.id, post.data.date);
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const readingMinutes = Math.max(1, Math.ceil((post.body?.replace(/\s/g, '').length ?? 0) / 450));
 ---
 <BaseLayout title={post.data.title} description={post.data.description}>
   <article class="article">
-    <a class="back" href="/articles/"><span aria-hidden="true">←</span> 所有文章</a>
+    <a class="back" href="/articles/"><span aria-hidden="true">←</span> 返回文章列表</a>
     <header class="article-header">
-      <p class="eyebrow"><span class="article-dot"></span> {post.data.topics[0]?.title ?? '技术笔记'}</p>
+      <p class="eyebrow"><span></span>{post.data.topics[0]?.title ?? '技术笔记'} <i>/</i> FIELD NOTES</p>
       <h1>{post.data.title}</h1>
-      <div class="byline"><img src="/img/avator.jpg" alt="" /><span>无趣</span><span class="dot">·</span><time datetime={date.toISOString()}>{date.getFullYear()}.{String(date.getMonth() + 1).padStart(2, '0')}.{String(date.getDate()).padStart(2, '0')}</time><span class="reading-time">约 3 分钟</span></div>
-
+      {post.data.description && <p class="article-description">{post.data.description}</p>}
+      <div class="byline">
+        <img src="/img/avator.jpg" alt="" />
+        <span class="author">无趣</span><i>·</i>
+        <time datetime={date.toISOString()}>{date.getFullYear()}.{String(date.getMonth() + 1).padStart(2, '0')}.{String(date.getDate()).padStart(2, '0')}</time><i>·</i>
+        <span>约 {readingMinutes} 分钟</span>
+      </div>
+      {post.data.tags.length > 0 && <div class="article-tags" aria-label="文章标签">{post.data.tags.map((tag) => <span>#{tag}</span>)}</div>}
+      <span class="header-watermark" aria-hidden="true">NOTE</span>
     </header>
-    <div class="article-paper">
-      {post.data.topics.length > 0 && (
-        <aside class="topic-context">
-          <span>专题</span>
-          {post.data.topics.map((topic) => <a href={topicPath(topic.slug)}>{topic.title} <i>↗</i></a>)}
-        </aside>
-      )}
-      {post.data.tags.length > 0 && (
-        <div class="article-tags" aria-label="文章标签">
-          {post.data.tags.map((tag) => <span>#{tag}</span>)}
+
+    <div class="article-layout">
+      <div class="article-paper">
+        <div class="prose"><Content /></div>
+        <footer class="article-end"><span>✳</span><div><strong>感谢读到这里。</strong><p>如果这篇笔记有启发，欢迎继续逛逛。</p></div><a href="/articles/">更多文章 <i aria-hidden="true">↗</i></a></footer>
+      </div>
+      <aside class="article-sidebar" aria-label="文章辅助导航">
+        <div class="sidebar-inner">
+          {toc.length > 0 && <nav class="table-of-contents" aria-label="本文目录"><p>ON THIS PAGE</p><ol>{toc.map((heading, index) => <li class:list={[`depth-${heading.depth}`]}><a href={`#${heading.slug}`}><span>{String(index + 1).padStart(2, '0')}</span>{heading.text}</a></li>)}</ol></nav>}
+          {post.data.topics.length > 0 && <div class="topic-context"><p>所属专题</p>{post.data.topics.map((topic) => <a href={topicPath(topic.slug)}><span>{topic.title}</span><i aria-hidden="true">↗</i></a>)}</div>}
+          <a class="sidebar-back" href="/articles/"><span aria-hidden="true">←</span> 所有文章</a>
         </div>
-      )}
-      <div class="prose"><Content /></div>
+      </aside>
     </div>
-    <a class="end-link" href="/articles/">← 返回文章列表</a>
   </article>
 </BaseLayout>
 
 <style>
-  .article { max-width: 840px; margin: 0 auto; padding: 34px 0 74px; }
-  .back, .end-link { color: var(--muted); font-size: 11px; }
-  .back { display: inline-flex; align-items: center; gap: 8px; padding: 9px 0; }
-  .back span { color: var(--green); }
-  .article-header { position: relative; overflow: hidden; margin-top: 17px; padding: 43px 48px 35px; border-radius: 6px; color: #f5f0e6; background: #211c19; }
-  .article-header:after { position: absolute; right: 44px; bottom: -83px; width: 240px; height: 240px; border: 1px solid #ffffff12; border-radius: 50%; box-shadow: 0 0 0 25px #ffffff08, 0 0 0 50px #ffffff05; content: ''; }
-  .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 23px; color: #c7b9a8; font: 9px var(--mono); letter-spacing: .08em; }
-  .eyebrow > span:not(.article-dot) { color: #998b7c; }
-  .article-dot { width: 6px; height: 6px; border-radius: 50%; background: #df7561; }
-  h1 { position: relative; z-index: 1; max-width: 650px; margin: 0 0 28px; color: #f5f0e6; font-size: clamp(29px, 4.4vw, 43px); line-height: 1.4; letter-spacing: -.06em; }
-  .byline { position: relative; z-index: 1; display: flex; align-items: center; gap: 9px; color: #c4b7a7; font-size: 10px; }
-  .byline img { width: 25px; height: 25px; border: 1px solid #ffffff66; border-radius: 50%; object-fit: cover; }
-  .dot { color: #998b7c; }
-  .reading-time { margin-left: 8px; color: #ac9d8c; font: 9px var(--mono); }
-  .header-index { position: absolute; top: 43px; right: 48px; color: #ac9d8c; font: 8px/1.8 var(--mono); letter-spacing: .09em; text-align: right; }
-  .article-paper { padding: 10px 48px; border: 1px solid #3b342d; border-top: 0; border-radius: 0 0 6px 6px; background: #1b1916; }
-  .topic-context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 690px; margin: 14px auto 0; padding: 12px 14px; border-radius: 4px; background: #27211d; }
-  .topic-context > span { margin-right: 4px; color: var(--muted); font-size: 9px; }
-  .topic-context a { padding: 5px 8px; border-radius: 3px; color: var(--green); background: #38251f; font-size: 9px; font-weight: 600; }
-  .topic-context i { margin-left: 3px; font-style: normal; }
-  .article-tags { display: flex; flex-wrap: wrap; gap: 8px; max-width: 690px; margin: 16px auto 0; }
-  .article-tags span { padding: 4px 8px; border-radius: 3px; color: var(--green); background: #27211d; font-size: 11px; }
-  .prose { max-width: 690px; margin: 0 auto; padding: 24px 0 38px; color: #d5cbbc; font-size: 14px; line-height: 2; overflow-wrap: anywhere; }
-  .prose :global(h2) { display: flex; align-items: center; gap: 13px; margin: 2.1em 0 .8em; color: #f5f0e6; font-size: 20px; letter-spacing: -.04em; }
-  .prose :global(h2:before) { width: 3px; height: 20px; border-radius: 3px; background: #df7561; content: ''; }
-  .prose :global(p) { margin: 1.1em 0; }
-  .prose :global(blockquote) { margin: 1.5em 0; padding: 9px 16px; border-left: 2px solid #c96a55; color: var(--muted); background: #241f1b; }
-  .prose :global(table) { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 11px; font-family: var(--mono); }
-  .prose :global(th), .prose :global(td) { min-width: 34px; padding: 8px 5px; border-bottom: 1px solid var(--line); text-align: center; }
-  .prose :global(th) { color: var(--green); background: #27211d; font-weight: 500; }
-  .prose :global(code) { padding: 2px 5px; border-radius: 4px; background: #302721; font-size: .9em; }
-  .prose :global(pre.astro-code) { margin: 1.6em 0; padding: 17px 19px; border: 1px solid #3b342d; border-radius: 6px; font-size: 11px; line-height: 1.8; tab-size: 4; box-shadow: 0 8px 22px #18221c12; }
+  .article { max-width: 1100px; margin: 0 auto; padding: 42px 0 100px; }
+  .back { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-size: 10px; }
+  .back span { color: var(--accent); font-size: 16px; transition: transform .2s; }
+  .back:hover span { transform: translateX(-4px); }
+  .article-header { position: relative; overflow: hidden; padding: 58px 0 48px; }
+  .eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 24px; color: var(--muted); font: 8px var(--mono); letter-spacing: .1em; }
+  .eyebrow > span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 12%, transparent); }
+  .eyebrow i { margin: 0 4px; color: var(--line-strong); font-style: normal; }
+  h1 { position: relative; z-index: 1; max-width: 850px; margin: 0; font-size: clamp(30px, 3.5vw, 43px); font-weight: 650; line-height: 1.45; letter-spacing: -.04em; }
+  .article-description { position: relative; z-index: 1; max-width: 780px; margin: 23px 0 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+  .byline { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px; color: var(--muted); font-size: 10px; }
+  .byline img { width: 30px; height: 30px; border: 2px solid var(--paper-raised); border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+  .byline .author { color: var(--ink); font-weight: 600; }
+  .byline i { color: var(--line-strong); font-style: normal; }
+  .article-tags { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 7px; margin-top: 23px; }
+  .article-tags span { padding: 5px 10px; border-radius: 999px; color: var(--muted); background: var(--paper-soft); font-size: 9px; }
+  .header-watermark { position: absolute; right: -8px; bottom: 20px; color: var(--ink); font: 600 150px/.8 var(--display); letter-spacing: -.09em; opacity: .025; pointer-events: none; }
+  .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 75px; padding-top: 45px; border-top: 1px solid var(--line-strong); }
+  .article-paper { min-width: 0; }
+  .prose { max-width: 760px; color: var(--ink-soft); font-size: 15px; line-height: 2.05; overflow-wrap: anywhere; }
+  .prose :global(h2) { position: relative; margin: 2.3em 0 .9em; padding-top: .25em; color: var(--ink); font-size: 26px; font-weight: 700; line-height: 1.5; letter-spacing: -.04em; scroll-margin-top: 30px; }
+  .prose :global(h2:before) { display: inline-block; margin-right: 12px; color: var(--accent); content: '§'; font: 400 20px var(--mono); vertical-align: 2px; }
+  .prose :global(h3) { margin: 2em 0 .8em; color: var(--ink); font-size: 19px; font-weight: 650; line-height: 1.55; letter-spacing: -.025em; scroll-margin-top: 30px; }
+  .prose :global(h4) { margin: 1.8em 0 .7em; color: var(--ink); font-size: 16px; }
+  .prose :global(p) { margin: 1.25em 0; }
+  .prose :global(strong) { color: var(--ink); font-weight: 650; }
+  .prose :global(ul), .prose :global(ol) { margin: 1.2em 0; padding-left: 1.45em; }
+  .prose :global(li) { margin: .45em 0; padding-left: .25em; }
+  .prose :global(li::marker) { color: var(--accent); }
+  .prose :global(blockquote) { margin: 1.8em 0; padding: 15px 20px; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; color: var(--muted); background: var(--paper-soft); }
+  .prose :global(blockquote p) { margin: .3em 0; }
+  .prose :global(table) { display: block; width: 100%; margin: 1.8em 0; overflow-x: auto; border: 1px solid var(--line); border-collapse: collapse; border-radius: 10px; font-size: 12px; line-height: 1.7; }
+  .prose :global(th), .prose :global(td) { min-width: 90px; padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+  .prose :global(th) { color: var(--ink); background: var(--paper-soft); font-weight: 600; }
+  .prose :global(tr:last-child td) { border-bottom: 0; }
+  .prose :global(code) { padding: 2px 6px; border-radius: 5px; color: var(--accent); background: var(--accent-soft); font: .87em var(--mono); }
+  .prose :global(pre.astro-code) { position: relative; margin: 1.8em 0; padding: 24px; overflow: auto; border: 1px solid #34392f; border-radius: 13px; font-size: 12px; line-height: 1.8; tab-size: 4; box-shadow: 0 12px 35px #191c1812; }
   .prose :global(pre.astro-code > code) { display: block; padding: 0; border-radius: 0; color: inherit; background: transparent; font-size: inherit; }
   .prose :global(pre.astro-code code .line) { background: transparent; }
-  .prose :global(a) { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
-  .end-link { display: inline-block; width: 100%; padding: 18px 0 0; border-top: 1px solid #3b342d; }
-  @media (max-width: 650px) {
-    .article { padding-top: 18px; }
-    .article-header { padding: 34px 24px 27px; }
-    .header-index { top: 34px; right: 24px; }
-    .article-header:after { right: -50px; }
-    .article-paper { padding: 8px 20px; }
-    .topic-context { margin-top: 11px; }
-    .prose { font-size: 13px; }
+  .prose :global(.code-copy) { position: absolute; top: 10px; right: 10px; padding: 5px 9px; border: 1px solid #ffffff26; border-radius: 6px; color: #c7cec0; background: #262a23d9; font: 8px "Space Grotesk", "Noto Sans SC", sans-serif; cursor: pointer; backdrop-filter: blur(6px); }
+  .prose :global(.code-copy:hover) { color: var(--lime); border-color: #d9f99d66; }
+  .prose :global(a) { color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 4px; }
+  .prose :global(a:hover) { text-decoration-color: currentColor; }
+  .prose :global(img) { max-width: 100%; height: auto; margin: 1.8em auto; border-radius: 12px; }
+  .prose :global(hr) { margin: 3em 0; border: 0; border-top: 1px solid var(--line); }
+  .sidebar-inner { position: sticky; top: 30px; }
+  .table-of-contents > p, .topic-context > p { margin: 0 0 15px; color: var(--muted); font: 8px var(--mono); letter-spacing: .12em; }
+  .table-of-contents ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .table-of-contents a { display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 7px 0; color: var(--muted); font-size: 10px; line-height: 1.6; transition: color .2s; }
+  .table-of-contents a > span { padding-top: 2px; color: var(--line-strong); font: 7px var(--mono); }
+  .table-of-contents .depth-3 a { padding-left: 12px; font-size: 9px; }
+  .table-of-contents a:hover, .table-of-contents a.active { color: var(--accent); }
+  .table-of-contents a.active > span { color: var(--accent); }
+  .topic-context { margin-top: 30px; padding-top: 25px; border-top: 1px solid var(--line); }
+  .topic-context > p { font-family: "Space Grotesk", "Noto Sans SC", sans-serif; letter-spacing: .05em; }
+  .topic-context a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 13px; border-radius: 9px; color: #24291c; background: var(--lime); font-size: 10px; }
+  .topic-context a + a { margin-top: 7px; }
+  .topic-context i { font-size: 16px; font-style: normal; }
+  .sidebar-back { display: inline-flex; gap: 8px; margin-top: 25px; color: var(--muted); font-size: 9px; }
+  .sidebar-back span { color: var(--accent); }
+  .article-end { display: grid; grid-template-columns: 40px 1fr auto; gap: 15px; align-items: center; margin-top: 60px; padding: 25px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+  .article-end > span { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; color: #24291c; background: var(--lime); font-size: 19px; }
+  .article-end strong { font-size: 12px; }
+  .article-end p { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
+  .article-end a { display: flex; align-items: center; gap: 13px; font-size: 10px; }
+  .article-end a i { color: var(--accent); font-size: 17px; font-style: normal; }
+  @media (max-width: 950px) {
+    .article-layout { grid-template-columns: minmax(0, 1fr) 190px; gap: 40px; }
+  }
+  @media (max-width: 800px) {
+    .article-layout { display: block; }
+    .article-sidebar { display: none; }
+    .prose { max-width: none; }
+  }
+  @media (max-width: 600px) {
+    .article { padding: 28px 0 70px; }
+    .article-header { padding: 42px 0 35px; }
+    h1 { font-size: 30px; }
+    .article-description { font-size: 12px; }
+    .header-watermark { display: none; }
+    .article-layout { padding-top: 30px; }
+    .prose { font-size: 14px; line-height: 2; }
+    .prose :global(h2) { font-size: 23px; }
+    .prose :global(h3) { font-size: 18px; }
+    .prose :global(pre.astro-code) { margin-right: -4px; margin-left: -4px; padding: 20px 16px; font-size: 11px; }
+    .prose :global(th), .prose :global(td) { min-width: 80px; padding: 10px; }
+    .article-end { grid-template-columns: 36px 1fr; }
+    .article-end a { grid-column: 2; margin-top: 6px; }
   }
 </style>
+<script>
+  const copyText = async (text: string) => {
+    try {
+      if (!navigator.clipboard) throw new Error('Clipboard API unavailable');
+      await Promise.race([
+        navigator.clipboard.writeText(text),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Clipboard timed out')), 1200)),
+      ]);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+      document.body.append(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      textarea.remove();
+      if (!copied) throw new Error('Copy failed');
+    }
+  };
+
+  document.querySelectorAll<HTMLElement>('.prose pre').forEach((pre) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'code-copy';
+    button.textContent = '复制代码';
+    button.setAttribute('aria-live', 'polite');
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        await copyText(pre.querySelector('code')?.textContent ?? '');
+        button.textContent = '已复制 ✓';
+      } catch {
+        button.textContent = '复制失败';
+      }
+      button.disabled = false;
+      setTimeout(() => { button.textContent = '复制代码'; }, 5000);
+    });
+    pre.append(button);
+  });
+
+  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.table-of-contents a')];
+  if ('IntersectionObserver' in window && tocLinks.length) {
+    const linkById = new Map(tocLinks.map((link) => [decodeURIComponent(link.hash.slice(1)), link]));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach((link) => link.classList.remove('active'));
+          linkById.get(entry.target.id)?.classList.add('active');
+        }
+      });
+    }, { rootMargin: '0px 0px -72% 0px' });
+    linkById.forEach((_, id) => {
+      const heading = document.getElementById(id);
+      if (heading) observer.observe(heading);
+    });
+  }
+</script>
