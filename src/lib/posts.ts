@@ -13,3 +13,12 @@ export function legacyPostPath(id: string, date: Date, slug?: string) {
   const pathSlug = slug ?? encodeURIComponent(title);
   return `/${published.getFullYear()}/${String(published.getMonth() + 1).padStart(2, '0')}/${String(published.getDate()).padStart(2, '0')}/${pathSlug}/`;
 }
+
+export function formatPostDate(id: string, date: Date) {
+  const published = postDate(id, date);
+  return [
+    published.getFullYear(),
+    String(published.getMonth() + 1).padStart(2, '0'),
+    String(published.getDate()).padStart(2, '0'),
+  ].join('-');
+}

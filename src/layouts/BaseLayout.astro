@@ -7,15 +7,16 @@ interface Props {
 
 import '../styles/global.css';
 
-const { title, description = '无趣的数字花园，记录代码、系统与思考。', immersive = false } = Astro.props;
+const { title, description = '无趣的博客，记录代码、系统与思考。', immersive = false } = Astro.props;
 const path = Astro.url.pathname;
+const currentSection = /^\/\d{4}\//.test(path) ? '/articles/' : path;
 const navigation = [
   { href: '/', label: '首页', en: 'Home' },
   { href: '/articles/', label: '文章', en: 'Notes' },
   { href: '/topics/', label: '专题', en: 'Topics' },
   { href: '/about/', label: '关于', en: 'About' },
 ];
-const pageTitle = title === '首页' ? '无趣 · 数字花园' : `${title} | 无趣`;
+const pageTitle = title === '首页' ? '无趣的博客' : `${title} | 无趣`;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -42,14 +43,13 @@ const pageTitle = title === '首页' ? '无趣 · 数字花园' : `${title} | �
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <div class="site-shell">
       <header class="site-header">
-        <a class="brand" href="/" aria-label="无趣的数字花园">
+        <a class="brand" href="/" aria-label="无趣的博客">
           <span class="brand-mark" aria-hidden="true">W<i></i></span>
-          <span class="brand-type"><strong>无趣</strong><small>DIGITAL GARDEN</small></span>
+          <span class="brand-type"><strong>无趣</strong><small>TECH BLOG</small></span>
         </a>
         <nav class="primary-navigation" id="primary-navigation" aria-label="主导航">
-          {navigation.map((item, index) => (
-            <a href={item.href} aria-current={(item.href === '/' ? path === '/' : path.startsWith(item.href)) ? 'page' : undefined}>
-              <span class="nav-index">0{index + 1}</span>
+          {navigation.map((item) => (
+            <a href={item.href} aria-current={(item.href === '/' ? path === '/' : currentSection.startsWith(item.href)) ? 'page' : undefined}>
               <span>{item.label}</span>
             </a>
           ))}
@@ -69,14 +69,9 @@ const pageTitle = title === '首页' ? '无趣 · 数字花园' : `${title} | �
       </header>
       <main id="main-content"><slot /></main>
       <footer class="site-footer">
-        <div class="footer-top">
-          <a class="footer-signoff" href="/articles/"><span>Read the notes.</span><i aria-hidden="true">↗</i></a>
-        </div>
-        <div class="footer-bottom">
-          <span>© {new Date().getFullYear()} WUQU</span>
-          <span>用 Astro 构建 · 用心记录</span>
-          <a href="#page-top">回到顶部 <span aria-hidden="true">↑</span></a>
-        </div>
+        <span>© {new Date().getFullYear()} WUQU</span>
+        <span>用 Astro 构建 · 用心记录<span class="gpt-credit" lang="en">Assisted by GPT</span></span>
+        <a href="#page-top">回到顶部 <span aria-hidden="true">↑</span></a>
       </footer>
     </div>
     <script>
@@ -94,9 +89,21 @@ const pageTitle = title === '首页' ? '无趣 · 数字花园' : `${title} | �
           navigation?.setAttribute('data-open', 'true');
           menuButton.setAttribute('aria-expanded', 'true');
           menuButton.setAttribute('aria-label', '关闭导航菜单');
+          navigation?.querySelector('a')?.focus();
         }
       });
       navigation?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && navigation?.hasAttribute('data-open')) {
+          closeMenu();
+          menuButton?.focus();
+        }
+      });
+      const dismissMenu = (event: Event) => {
+        if (event.target instanceof Node && !navigation?.contains(event.target) && !menuButton?.contains(event.target)) closeMenu();
+      };
+      document.addEventListener('pointerdown', dismissMenu);
+      document.addEventListener('focusin', dismissMenu);
       const desktopNavigation = matchMedia('(min-width: 761px)');
       desktopNavigation.addEventListener('change', (event) => { if (event.matches) closeMenu(); });
 
