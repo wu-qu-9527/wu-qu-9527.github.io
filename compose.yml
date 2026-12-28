@@ -1,0 +1,14 @@
+services:
+  pnpm-app:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /app/node_modules   # 用匿名卷隔离容器内的 node_modules
+    ports:
+      - "4321:4321"
+    command: sh -c "npm install -g pnpm && pnpm install && pnpm dev --host 0.0.0.0 --port 4321"
+    environment:
+      - NODE_ENV=development
+      - CI=true
+    restart: unless-stopped
